@@ -13,6 +13,6 @@ wrangler.jsonc        ← Cloudflare-opsætning (Worker "madebysune")
 
 ## Udgivelse
 
-Hostet på Cloudflare Workers (static assets). Hver `git push` til `main` udgives automatisk.
+Hostet på Cloudflare Workers (static assets). Hver `git push` til `main` udgives automatisk via Cloudflare Workers Builds.
 
 © Sune Grønnebæk. Alle rettigheder forbeholdes.
