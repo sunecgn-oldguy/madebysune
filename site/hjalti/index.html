@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hjalti Hentze Grønnebæk – søkir lærupláss sum elektrikari</title>
+  <!-- Siden skal kun findes via QR-koden på karamelæskerne, ikke via Google -->
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+
+  <style>
+    /* Samme farver som klistermærket på låget: gul "strøm" + lilla dåse */
+    :root {
+      --gul: #FFD400;
+      --lilla: #4B1F6F;
+      --lilla-moerk: #2E1145;
+      --tekst: #1A1A2E;
+      --daempet: #5B5670;
+      --bg: #FBF8F1;
+      --kort: #FFFFFF;
+      --kant: #ECE6DA;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--tekst);
+      line-height: 1.6;
+    }
+
+    /* ---------- Toppen ---------- */
+    header {
+      background: linear-gradient(160deg, var(--lilla) 0%, var(--lilla-moerk) 100%);
+      color: #fff;
+      padding: 48px 20px 72px;
+      text-align: center;
+    }
+
+    .hilsen {
+      display: inline-block;
+      background: var(--gul);
+      color: var(--tekst);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+    .hilsen[hidden] { display: none; }
+
+    /* Initialer nu -- kan skiftes til <img> når der er et billede */
+    .portraet {
+      width: 120px; height: 120px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--gul);
+      color: var(--lilla);
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+    }
+    .portraet img { width: 100%; height: 100%; object-fit: cover; }
+
+    h1 {
+      font-size: clamp(1.9rem, 7vw, 2.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .undertitel {
+      font-size: 1.15rem;
+      color: var(--gul);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .fakta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .fakta span {
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* ---------- Indhold ---------- */
+    main {
+      max-width: 640px;
+      margin: -40px auto 0;
+      padding: 0 16px 48px;
+    }
+
+    .kontakt {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .kontakt a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--kort);
+      border: 1px solid var(--kant);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-decoration: none;
+      color: var(--tekst);
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(46, 17, 69, 0.08);
+      transition: transform 0.15s ease;
+    }
+    .kontakt a:active { transform: scale(0.97); }
+    .kontakt a.primaer { background: var(--gul); border-color: var(--gul); }
+    .kontakt .ikon { font-size: 22px; line-height: 1; }
+
+    section {
+      background: var(--kort);
+      border: 1px solid var(--kant);
+      border-radius: 16px;
+      padding: 24px 22px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      color: var(--lilla);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: "";
+      width: 6px; height: 20px;
+      background: var(--gul);
+      border-radius: 3px;
+    }
+
+    .brev p { margin-bottom: 14px; }
+    .brev p:last-child { margin-bottom: 0; }
+    .brev .underskrift { font-weight: 600; }
+
+    .um-meg { font-style: italic; color: var(--daempet); }
+
+    /* Tidslinje */
+    .tidslinja { list-style: none; position: relative; padding-left: 22px; }
+    .tidslinja::before {
+      content: "";
+      position: absolute;
+      left: 5px; top: 6px; bottom: 6px;
+      width: 2px;
+      background: var(--kant);
+    }
+    .tidslinja li { position: relative; margin-bottom: 18px; }
+    .tidslinja li:last-child { margin-bottom: 0; }
+    .tidslinja li::before {
+      content: "";
+      position: absolute;
+      left: -22px; top: 6px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--gul);
+      border: 2px solid var(--lilla);
+    }
+    .tidslinja .naer { font-size: 13px; font-weight: 700; color: var(--daempet); text-transform: uppercase; letter-spacing: 0.04em; }
+    .tidslinja .hvad { font-weight: 600; }
+
+    section a { color: var(--lilla); font-weight: 600; }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--daempet);
+      padding: 8px 16px 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="hilsen" id="hilsen" hidden></p>
+    <div class="portraet" aria-hidden="true">HG</div>
+    <h1>Hjalti Hentze Grønnebæk</h1>
+    <p class="undertitel">Søkir lærupláss sum elektrikari ⚡</p>
+    <div class="fakta">
+      <span>16 ár</span>
+      <span>Sørvágur</span>
+      <span>El-breytin á Glasi</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="kontakt" aria-label="Kontakt">
+      <a class="primaer" href="tel:+298599851"><span class="ikon">📞</span>Ring</a>
+      <a href="sms:+298599851"><span class="ikon">💬</span>SMS</a>
+      <a href="mailto:hjaltigroennebaek@gmail.com"><span class="ikon">✉️</span>Teldupostur</a>
+    </nav>
+
+    <section>
+      <h2>Umsókn</h2>
+      <div class="brev" id="brev"><!-- fyldes af scriptet nedenfor --></div>
+    </section>
+
+    <section>
+      <h2>Um meg</h2>
+      <p class="um-meg">
+        Eg eri 16 ára gamal og búgvi í Sørvági saman við foreldrum og eldra beiggja mínum.
+        Eg eri hálvur føroyingur og hálvur dani, var føddur í Danmark, men havi búð í Føroyum
+        síðani eg var 3 ára gamal. Eg eri róligur, álítandi og jarðbundin.
+      </p>
+    </section>
+
+    <section>
+      <h2>Útbúgving og royndir</h2>
+      <ol class="tidslinja">
+        <li>
+          <div class="naer">2026 – januar 2027</div>
+          <div class="hvad">Fyrsta SIT-skeiðið á el-breytini</div>
+          <div>Glasir</div>
+        </li>
+        <li>
+          <div class="naer">Juni 2026</div>
+          <div class="hvad">Liðugur við 9. flokk</div>
+        </li>
+        <li>
+          <div class="naer">Desembur 2025</div>
+          <div class="hvad">Starvsvenjing sum elektrikari, 14 dagar</div>
+          <div id="venjing-stad">Hjá einum el-firma, saman við einum lærlingi á fjórða ári</div>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Kontakt</h2>
+      <p>
+        Tlf. <a href="tel:+298599851">599851</a><br />
+        Teldupostur: <a href="mailto:hjaltigroennebaek@gmail.com">hjaltigroennebaek@gmail.com</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>Hjalti Hentze Grønnebæk · Sørvágur</footer>
+
+  <script>
+    // Hver karamelæske har sin egen QR-kode med en kort kode i adressen, fx /hjalti?f=tn.
+    // Koden vælger hilsen og ansøgning til netop det firma. Uden kode vises den generelle.
+
+    const INTRO = "Eg bleiv liðugur við 9. flokk í juni 2026, og eri í løtuni í gongd við fyrsta SIT-skeiðið á el-breytini á Glasi. Hetta verði eg liðugur við í seinnu helvt av januar 2027.";
+    const AFSLUT = "Um tit hava spurningar til mína umsókn, eru tit vælkomin at ringja ella skriva til mín.";
+
+    function venjing(firma) {
+      return "Eg havi leingi hugsað um at læra til elektrikara, og í desembur 2025 var eg í 14 dagar í starvsvenjing hjá " + firma +
+        ", har eg arbeiddi saman við einum lærlingi á fjórða ári. Tá lærdi eg nógv ymiskt og fann út av, at mær dámdi arbeiðið sum elektrikari avbera væl. " +
+        "Áhugin fyri fakinum er bara styrktur síðani – bæði av starvsvenjingini og tí, sum eg havi lært á Glasi.";
+    }
+
+    const FIRMAER = {
+      tn: {
+        navn: "Thorfinn Nielsen",
+        venjingStad: "Hjá Thorfinn Nielsen, saman við Pætur, sum var lærlingur á fjórða ári",
+        brev: [
+          "Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss hjá tykkum, Thorfinn Nielsen.",
+          INTRO,
+          "Í desembur 2025 var eg í 14 dagar í starvsvenjing hjá tykkum, har eg arbeiddi saman við Pætur, sum var lærlingur á fjórða ári. Tá lærdi eg nógv ymiskt og fann út av, at mær dámdi væl bæði arbeiði sum elektrikari, starvsfelagarnar, og arbeiðsplássið sum heild. Eg havi leingi hugsað um at læra til elektrikara, og áhugin fyri tí er bara styrktur av, at hava verið í starvsvenjing hjá tykkum.",
+          "Eg vil tí gjarna søkja um at sleppa í læru sum elektrikari hjá tykkum og vóni, at hetta er ein møguleiki.",
+          AFSLUT,
+        ],
+      },
+      install: {
+        navn: "Install",
+        brev: [
+          "Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss sum elektrikari hjá tykkum.",
+          INTRO,
+          venjing("einum øðrum el-firma"),
+          "Mær dámar sera væl hugskotið um at koma í læru hjá einari minni fyritøku sum tykkum, tí eg trúgvi, at man fær nógv meira burturúr fakliga, tá man arbeiðir tætt saman við starvsfeløgunum og sleppur at royna nógv ymiskt. Eg vil tí gjarna søkja um at sleppa í læru hjá tykkum, og vóni, at hetta er ein møguleiki.",
+          AFSLUT,
+        ],
+      },
+      lm: {
+        navn: "Leif Mohr",
+        brev: [
+          "Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss sum elektrikari hjá tykkum.",
+          INTRO,
+          venjing("einum øðrum el-firma"),
+          "Mær dámar sera væl hugskotið um at koma í læru hjá einari størri og væl skipaðari fyritøku sum tykkum, tí eg trúgvi, at tað gevur mær møguleika at læra breitt og síggja stórar og fjølbroyttar verkætlanir í verki. Eg vil tí gjarna søkja um at sleppa í læru hjá tykkum, og vóni, at hetta er ein møguleiki.",
+          AFSLUT,
+        ],
+      },
+      pix: {
+        navn: "Pix-El",
+        brev: [
+          "Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss sum elektrikari hjá tykkum.",
+          INTRO,
+          venjing("einum øðrum el-firma"),
+          "Eg vil tí gjarna søkja um at sleppa í læru hjá tykkum, og vóni, at hetta er ein møguleiki.",
+          AFSLUT,
+        ],
+      },
+    };
+
+    const GENEREL = {
+      brev: [
+        "Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss sum elektrikari hjá tykkum.",
+        INTRO,
+        venjing("einum el-firma"),
+        "Eg vil tí gjarna søkja um at sleppa í læru hjá tykkum, og vóni, at hetta er ein møguleiki.",
+        AFSLUT,
+      ],
+    };
+
+    const kode = new URLSearchParams(location.search).get("f");
+    const valgt = FIRMAER[kode] || GENEREL;
+
+    if (valgt.navn) {
+      const hilsen = document.getElementById("hilsen");
+      hilsen.textContent = "Hey " + valgt.navn + " 👋";
+      hilsen.hidden = false;
+      document.title = "Hjalti – umsókn til " + valgt.navn;
+    }
+    if (valgt.venjingStad) {
+      document.getElementById("venjing-stad").textContent = valgt.venjingStad;
+    }
+
+    // textContent (ikke innerHTML), så tekst aldrig kan tolkes som kode
+    const brev = document.getElementById("brev");
+    valgt.brev.forEach(function (afsnit) {
+      const p = document.createElement("p");
+      p.textContent = afsnit;
+      brev.appendChild(p);
+    });
+    const hilsenSlut = document.createElement("p");
+    hilsenSlut.textContent = "Vinaliga,";
+    brev.appendChild(hilsenSlut);
+    const navn = document.createElement("p");
+    navn.className = "underskrift";
+    navn.textContent = "Hjalti Hentze Grønnebæk";
+    brev.appendChild(navn);
+  </script>
+</body>
+</html>
