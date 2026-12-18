@@ -1,0 +1,10 @@
+# Allowlist: alt ignoreres, undtagen det der eksplicit er tilladt nedenfor.
+# Så kan private filer (fx firma-PDF'er) aldrig ryge med ved et uheld.
+/*
+!/.gitignore
+!/README.md
+!/wrangler.jsonc
+!/site/
+
+# Heller ikke inde i site/
+.DS_Store

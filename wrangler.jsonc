@@ -1,0 +1,14 @@
+// Opskrift til Cloudflare: hvilken Worker, og hvilken mappe der skal serveres.
+{
+  "name": "madebysune",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "madebysune.com", "custom_domain": true },
+    { "pattern": "www.madebysune.com", "custom_domain": true }
+  ]
+}
