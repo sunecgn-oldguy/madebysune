@@ -3,9 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hjalti Hentze Grønnebæk – søkir lærupláss sum elektrikari</title>
-  <!-- Siden skal kun findes via QR-koden på karamelæskerne, ikke via Google -->
-  <meta name="robots" content="noindex, nofollow" />
+  <title>Hjalti Hentze Grønnebæk – søkir lærupláss sum elektrikari (lærlingur) í Føroyum</title>
+  <meta name="description" content="Hjalti Hentze Grønnebæk, 16 ár, úr Sørvági, søkir lærupláss sum elektrikari. Gongur á el-breytini á Glasi (fyrsta SIT-skeiðið, liðugt januar 2027). Ring 599851." />
+  <!-- Siden MÅ findes af Google og AI-søgning, så en mester kan finde den igen -->
+  <meta name="robots" content="index, follow" />
+  <!-- Firma-udgaverne (?f=...) er samme side: bed søgemaskiner kun gemme én adresse -->
+  <link rel="canonical" href="https://madebysune.com/hjalti/" />
+
+  <!-- Pænt kort når linket deles (Messenger, Facebook o.l.) -->
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Hjalti Hentze Grønnebæk – søkir lærupláss sum elektrikari" />
+  <meta property="og:description" content="16 ár, úr Sørvági. Gongur á el-breytini á Glasi og søkir lærupláss sum elektrikari." />
+  <meta property="og:url" content="https://madebysune.com/hjalti/" />
+  <meta property="og:locale" content="fo_FO" />
+
+  <!-- Strukturerede data (schema.org): fortæller maskiner præcist hvem, hvad og hvor -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Hjalti Hentze Grønnebæk",
+    "url": "https://madebysune.com/hjalti/",
+    "description": "16 ára gamal úr Sørvági, sum søkir lærupláss sum elektrikari (lærlingur) í Føroyum. Gongur á el-breytini á Glasi.",
+    "jobTitle": "Elektrikaralærlingur – søkir lærupláss",
+    "telephone": "+298 599851",
+    "email": "mailto:hjaltigroennebaek@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Sørvágur", "addressCountry": "FO" },
+    "affiliation": { "@type": "EducationalOrganization", "name": "Glasir" },
+    "knowsLanguage": ["fo", "da"],
+    "seeks": { "@type": "Demand", "description": "Lærupláss sum elektrikari í Føroyum" }
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
 
   <style>
@@ -198,7 +226,7 @@
     <p class="undertitel">Søkir lærupláss sum elektrikari ⚡</p>
     <div class="fakta">
       <span>16 ár</span>
-      <span>Sørvágur</span>
+      <span>Sørvágur, Vágar</span>
       <span>El-breytin á Glasi</span>
     </div>
   </header>
@@ -212,7 +240,17 @@
 
     <section>
       <h2>Umsókn</h2>
-      <div class="brev" id="brev"><!-- fyldes af scriptet nedenfor --></div>
+      <!-- Står direkte i HTML'en, så robotter uden JavaScript også kan læse den.
+           Scriptet nederst skifter den ud, hvis adressen har en firma-kode (?f=...). -->
+      <div class="brev" id="brev">
+        <p>Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss sum elektrikari hjá tykkum.</p>
+        <p>Eg bleiv liðugur við 9. flokk í juni 2026, og eri í løtuni í gongd við fyrsta SIT-skeiðið á el-breytini á Glasi. Hetta verði eg liðugur við í seinnu helvt av januar 2027.</p>
+        <p>Eg havi leingi hugsað um at læra til elektrikara, og í desembur 2025 var eg í 14 dagar í starvsvenjing hjá einum el-firma, har eg arbeiddi saman við einum lærlingi á fjórða ári. Tá lærdi eg nógv ymiskt og fann út av, at mær dámdi arbeiðið sum elektrikari avbera væl. Áhugin fyri fakinum er bara styrktur síðani – bæði av starvsvenjingini og tí, sum eg havi lært á Glasi.</p>
+        <p>Eg vil tí gjarna søkja um at sleppa í læru hjá tykkum, og vóni, at hetta er ein møguleiki.</p>
+        <p>Um tit hava spurningar til mína umsókn, eru tit vælkomin at ringja ella skriva til mín.</p>
+        <p>Vinaliga,</p>
+        <p class="underskrift">Hjalti Hentze Grønnebæk</p>
+      </div>
     </section>
 
     <section>
@@ -257,7 +295,8 @@
 
   <script>
     // Hver karamelæske har sin egen QR-kode med en kort kode i adressen, fx /hjalti?f=tn.
-    // Koden vælger hilsen og ansøgning til netop det firma. Uden kode vises den generelle.
+    // Koden vælger hilsen og ansøgning til netop det firma. Uden kode bliver den generelle
+    // ansøgning i HTML'en stående.
 
     const INTRO = "Eg bleiv liðugur við 9. flokk í juni 2026, og eri í løtuni í gongd við fyrsta SIT-skeiðið á el-breytini á Glasi. Hetta verði eg liðugur við í seinnu helvt av januar 2027.";
     const AFSLUT = "Um tit hava spurningar til mína umsókn, eru tit vælkomin at ringja ella skriva til mín.";
@@ -312,43 +351,30 @@
       },
     };
 
-    const GENEREL = {
-      brev: [
-        "Eg eiti Hjalti og eg vil hervið gjarna søkja um lærupláss sum elektrikari hjá tykkum.",
-        INTRO,
-        venjing("einum el-firma"),
-        "Eg vil tí gjarna søkja um at sleppa í læru hjá tykkum, og vóni, at hetta er ein møguleiki.",
-        AFSLUT,
-      ],
-    };
+    const valgt = FIRMAER[new URLSearchParams(location.search).get("f")];
 
-    const kode = new URLSearchParams(location.search).get("f");
-    const valgt = FIRMAER[kode] || GENEREL;
-
-    if (valgt.navn) {
+    if (valgt) {
       const hilsen = document.getElementById("hilsen");
       hilsen.textContent = "Hey " + valgt.navn + " 👋";
       hilsen.hidden = false;
       document.title = "Hjalti – umsókn til " + valgt.navn;
-    }
-    if (valgt.venjingStad) {
-      document.getElementById("venjing-stad").textContent = valgt.venjingStad;
-    }
+      if (valgt.venjingStad) {
+        document.getElementById("venjing-stad").textContent = valgt.venjingStad;
+      }
 
-    // textContent (ikke innerHTML), så tekst aldrig kan tolkes som kode
-    const brev = document.getElementById("brev");
-    valgt.brev.forEach(function (afsnit) {
-      const p = document.createElement("p");
-      p.textContent = afsnit;
-      brev.appendChild(p);
-    });
-    const hilsenSlut = document.createElement("p");
-    hilsenSlut.textContent = "Vinaliga,";
-    brev.appendChild(hilsenSlut);
-    const navn = document.createElement("p");
-    navn.className = "underskrift";
-    navn.textContent = "Hjalti Hentze Grønnebæk";
-    brev.appendChild(navn);
+      // textContent (ikke innerHTML), så tekst aldrig kan tolkes som kode
+      const brev = document.getElementById("brev");
+      brev.replaceChildren();
+      valgt.brev.concat(["Vinaliga,"]).forEach(function (afsnit) {
+        const p = document.createElement("p");
+        p.textContent = afsnit;
+        brev.appendChild(p);
+      });
+      const navn = document.createElement("p");
+      navn.className = "underskrift";
+      navn.textContent = "Hjalti Hentze Grønnebæk";
+      brev.appendChild(navn);
+    }
   </script>
 </body>
 </html>

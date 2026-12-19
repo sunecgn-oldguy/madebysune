@@ -1,0 +1,5 @@
+# Alle søgemaskiner og AI-søgetjenester må gerne læse siden.
+User-agent: *
+Allow: /
+
+Sitemap: https://madebysune.com/sitemap.xml
