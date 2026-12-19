@@ -216,6 +216,15 @@
       transform: translateY(-2px);
     }
 
+    /* Link til Hjaltis side -- egen linje under copyright */
+    .hjalti-link {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .hjalti-link:hover { color: var(--fg); }
+
     footer {
       position: absolute;
       bottom: 24px;
@@ -258,6 +267,7 @@
 
   <footer>
     © <span id="year">2026</span> Made by Sune · madebysune.com
+    <a class="hjalti-link" href="/hjalti/" lang="fo">⚡ Hjalti søkir lærupláss sum elektrikari</a>
   </footer>
 
   <script>
