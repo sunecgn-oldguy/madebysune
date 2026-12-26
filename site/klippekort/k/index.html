@@ -11,37 +11,43 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟</text></svg>">
 <link rel="stylesheet" href="/klippekort/style.css">
 <style>
-.card{padding:20px 18px;border-radius:16px;box-shadow:0 10px 0 #0003}
-.top{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
-.top>div:first-child{flex:1}.top>div:last-child{flex:none;text-align:right}.top h1{overflow-wrap:anywhere;font-size:clamp(28px,8vw,40px)}.top small{display:block;font-size:15px;color:var(--soft);margin-top:6px}
-.top b{font:700 64px/.85 var(--cond);display:block;text-align:right}.top span{font-size:15px;color:var(--soft);white-space:nowrap}
-#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px auto;max-width:560px}
-#slots i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 22px var(--cond);font-style:normal}
-#slots .used{background:var(--bg);border-color:transparent;box-shadow:inset 0 5px 6px #0006;color:transparent}
-#slots .held{background:var(--gold);border-color:var(--gold);color:#3a0913}
-#state{font-size:15px;color:var(--soft)}
-@media(min-width:760px){#slots{grid-template-columns:repeat(10,minmax(0,1fr));max-width:none}}
+.hero{display:grid;gap:30px;align-items:start}
+@media(min-width:820px){.hero{grid-template-columns:400px minmax(0,1fr)}}
+#state{font-size:15px;color:#bdb8ac;text-align:center;margin-top:16px}
 .list{display:grid;gap:12px}.bk h3{font-size:24px;line-height:1.15}.bk p{overflow-wrap:anywhere}
 .bk small{font-size:15px;color:var(--soft)}
-.bk.ask{background:var(--gold);color:#3a0913;--ink:#3a0913;--soft:#5e2a10;--btn:#8e1029;--onbtn:#fff}
+.bk.ask{background:var(--yellow);--soft:#4d4200}
 .cols{display:grid;gap:30px}@media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mh strong{font:700 22px var(--cond)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.grid span{font-size:14px;color:var(--soft)}
 .grid button{padding:0;border-color:transparent;font-weight:500}.grid .now{border-color:var(--line)}.grid .sel{background:var(--btn);color:var(--onbtn)}
-.grid .ok{background:var(--gold);color:#3a0913}.grid .wait{border:2px dashed var(--gold)}.grid .sel.ok{outline:3px solid var(--btn)}
+.grid .ok{background:var(--yellow);color:#141414}.grid .wait{border:2px dashed #c9a800}.grid .sel.ok{outline:3px solid var(--btn)}
 details summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
 <main>
-<section class="paper card">
- <div class="top"><div><h1 id="title">Klippekortet</h1><small id="from"></small></div><div><b id="left">–</b><span>klip tilbage</span></div></div>
- <div id="slots" aria-hidden="true"></div>
- <p id="state" role="status">Henter kortet…</p>
+<div class="hero">
+<div>
+<section class="ticket" id="ticket" aria-label="Klippekortet">
+ <div class="t-top">
+  <div class="band">
+   <div class="brand"><span class="logo">KK</span>KLIPPEKORT</div>
+   <div class="band-row"><div><h1 id="title">Klippekortet</h1><p id="sub"></p></div><div class="left"><b id="left">–</b><span>klip tilbage</span></div></div>
+  </div>
+  <p class="rules" id="rules">Kortet stemples, når klippet er indløst. Et klip aftales i god tid og kan ikke ombyttes til kontanter. Kortet skal i øvrigt forevises på forlangende.</p>
+ </div>
+ <div class="t-bot">
+  <div class="stamps" id="slots" aria-hidden="true"></div>
+  <div class="foot"><span class="arrow"></span><span class="serial" id="serial"></span></div>
+ </div>
 </section>
+<p id="state" role="status">Henter kortet…</p>
+</div>
+<section id="open-box" hidden><h2>Aftaler</h2><div class="list" id="open"></div></section>
+</div>
 
 <div id="app" hidden style="display:grid;gap:30px">
-<section><h2>Aftaler</h2><div class="list" id="open"></div></section>
 
 <div class="cols">
 <section><h2>Kalender</h2><div class="paper">
@@ -105,14 +111,14 @@ const mine=()=>{try{return JSON.parse(localStorage.getItem('klippekort:mine'))||
 function remember(){const l=mine().filter(x=>x.key!==KEY);l.unshift({key:KEY,title:card.title,role:me,other:other()});try{localStorage.setItem('klippekort:mine',JSON.stringify(l.slice(0,20)))}catch{}}
 function forget(){try{localStorage.setItem('klippekort:mine',JSON.stringify(mine().filter(x=>x.key!==KEY)))}catch{}}
 
-function gone(msg){ready=false;$('app').hidden=true;$('left').textContent='–';$('slots').innerHTML='';$('state').textContent=msg}
+function gone(msg){ready=false;$('app').hidden=true;$('open-box').hidden=true;$('left').textContent='–';$('slots').innerHTML='';$('state').textContent=msg}
 
 async function load(){
  if(!/^[A-Za-z0-9_-]{22}$/.test(KEY))return gone('Linket er ikke helt rigtigt. Tjek, at hele linket er kommet med.');
  try{
   const d=await api('GET');
   const first=!ready;card=d.card;me=d.role;rows=d.bookings;ready=true;
-  if(first){remember();$('app').hidden=false;document.title=card.title+' · Klippekortet'}
+  if(first){remember();$('app').hidden=false;$('open-box').hidden=false;document.title=card.title+' · Klippekortet'}
   draw();
  }catch(e){
   if(e.status===404){forget();gone('Kortet findes ikke. Måske er det slettet.')}
@@ -120,10 +126,37 @@ async function load(){
  }
 }
 
+// Stemplerne på billetten: brugte klip øverst (ældste først), så aftalte, så tomme linjer.
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+let shown=-1;
+function stamp(r,i,isNew){
+ const d=when(r.start),rot=((i*37)%7-3)*.7,dx=((i*53)%9-4);
+ return `<div class="st used${isNew?' new':''}" style="--r:${rot}deg;--x:${dx}px"><span>${p2(d.getHours())}<sup>${p2(d.getMinutes())}</sup></span><span>${p2(d.getDate())}<small>${ROMAN[d.getMonth()]}</small></span><span>${p2(i+1)}</span></div>`;
+}
+function tickets(total,usedN){
+ const used=of('used').sort((a,b)=>a.start<b.start?-1:1),held=of('ok').sort((a,b)=>a.start<b.start?-1:1);
+ const fresh=shown>=0&&usedN>shown;
+ const rows=[];
+ for(let i=0;i<total;i++){
+  if(i<used.length)rows.push(stamp(used[i],i,fresh&&i===used.length-1));
+  else if(i<used.length+held.length){const r=held[i-used.length];rows.push(`<div class="st held"><span>Aftalt ${when(r.start).getDate()}/${when(r.start).getMonth()+1} kl. ${clock(r.start)}</span></div>`)}
+  else rows.push(`<div class="st empty"><i>${p2(i+1)}</i></div>`);
+ }
+ const hd='<div class="st hd"><span>Kl.</span><span>Dato</span><span>Klip</span></div>';
+ const two=total>12,half=Math.ceil(total/2);
+ $('slots').className='stamps'+(two?' two':'');
+ $('slots').style.gridTemplateRows=two?`repeat(${half+1},auto)`:'';
+ $('slots').innerHTML=two?hd+rows.slice(0,half).join('')+hd+rows.slice(half).join(''):hd+rows.join('');
+ const code=[...KEY].reduce((a,c)=>(a*31+c.charCodeAt(0))%100000,7);
+ $('serial').innerHTML=`<small>${String(total).padStart(3,'0')}</small>${String(code).padStart(5,'0')}`;
+ if(fresh){$('ticket').classList.remove('thump');void $('ticket').offsetWidth;$('ticket').classList.add('thump')}
+ shown=usedN;
+}
 function draw(){
  const total=card.total,used=of('used').length,held=of('ok').length;
- $('title').textContent=card.title;$('from').textContent=`Fra ${card.giver_name} til ${card.taker_name}`;
- $('slots').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<used?'used':i<used+held?'held':''}">${i+1}</i>`).join('');
+ $('title').textContent=card.title;$('sub').textContent=`${total} klip · Fra ${card.giver_name} til ${card.taker_name}`;
+ $('rules').textContent=`Kortet stemples, når klippet er indløst. Et klip aftales i god tid og kan ikke ombyttes til kontanter. Gælder kun for ${card.taker_name}. Gyldighed: Så længe I begge vil.`;
+ tickets(total,used);
  $('left').textContent=Math.max(0,total-used);
  $('state').textContent=`${used} brugt, ${held} aftalt og ${of('pending').length} venter på svar.`;
  const open=of('pending','ok').sort((a,b)=>a.start<b.start?-1:1);
