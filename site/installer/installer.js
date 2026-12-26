@@ -6,6 +6,8 @@
 //
 // Valgfrit på knappen: data-installer-name="Klippekort" og data-installer-icon="🎟"
 // (emoji eller billed-adresse). Ellers gættes navn og ikon ud fra siden.
+// data-installer-url="https://..." bruges, når knappen sidder et andet sted end selve appen
+// (fx i App Store på madebysune.com/apps): Så bliver knappen nederst til "Åbn appen".
 //
 // Viser videoen video/iphone.mp4, hvis den findes. Ellers en tegnet guide.
 (function () {
@@ -45,6 +47,7 @@
 .ig-media{flex:1;min-height:0}.ig-stage{flex:1;min-height:0;display:flex;justify-content:center}.ig-dlg .ig-media video{height:100%}}\
 .ig-dlg h2{font-size:20px;line-height:1.2;margin:0;padding-right:34px}\
 .ig-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#eee;color:#333;font-size:18px;cursor:pointer}\
+.ig-sub{font-size:15px;opacity:.8}\
 .ig-note{background:#fff4d6;border-radius:12px;padding:12px 14px;font-size:15px}\
 .ig-note .ig-row{margin-top:8px}\
 .ig-media{display:flex;flex-direction:column;align-items:center;gap:8px}.ig-dlg [hidden]{display:none!important}\
@@ -102,7 +105,8 @@
     var touch = document.querySelector('link[rel="apple-touch-icon"]');
     return {
       name: btn.getAttribute('data-installer-name') || (meta && meta.content) || document.title.split(/ [–—-] /)[0],
-      icon: btn.getAttribute('data-installer-icon') || (touch && touch.href) || '✦'
+      icon: btn.getAttribute('data-installer-icon') || (touch && touch.href) || '✦',
+      url: btn.getAttribute('data-installer-url') || ''
     };
   }
 
@@ -173,6 +177,10 @@
 
   function open(btn) {
     var app = appInfo(btn);
+    // Står man et andet sted end i selve appen (fx i App Store), skal man åbne appen bagefter,
+    // for "Føj til hjemmeskærm" gemmer altid den side, man står på.
+    var elsewhere = app.url && new URL(app.url, location.href).href.split('#')[0] !== location.href.split('#')[0];
+    var link = elsewhere ? new URL(app.url, location.href).href : location.href;
     if (!dlg) {
       var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
       dlg = document.createElement('dialog'); dlg.className = 'ig-dlg'; document.body.appendChild(dlg);
@@ -180,22 +188,28 @@
       dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); }); // klik udenfor lukker
     }
 
-    if (installed) {
+    if (installed && !elsewhere) {
       dlg.innerHTML = '<div class="ig-in"><button class="ig-x" type="button" aria-label="Luk">✕</button><h2 tabindex="-1">Appen er allerede gemt 👍</h2><p>Du har åbnet ' + esc(app.name) + ' fra hjemmeskærmen, så du er helt klar.</p><button class="ig-ok" type="button">OK</button></div>';
     } else {
       dlg.innerHTML = '<div class="ig-in"><button class="ig-x" type="button" aria-label="Luk">✕</button>' +
-        '<h2 tabindex="-1">Gem ' + esc(app.name) + ' på hjemmeskærmen</h2>' + noteHTML() +
+        '<h2 tabindex="-1">Gem ' + esc(app.name) + ' på hjemmeskærmen</h2>' +
+        (elsewhere ? '<p class="ig-sub">Se, hvordan man gør. Tryk så på knappen nederst for at åbne ' + esc(app.name) + ', og gør det samme dér. Videoen viser Klippekortet, men det er ens for alle apps.</p>' : '') +
+        noteHTML() +
         '<div class="ig-media"><div class="ig-stage"></div><div class="ig-row2"><button class="ig-switch" type="button" hidden></button><button class="ig-switch ig-fs" type="button" hidden>⤢ Fuld skærm</button></div></div>' +
         '<div class="ig-cap"></div><div class="ig-dots" hidden></div>' +
-        '<button class="ig-ok" type="button">Forstået, jeg prøver nu</button></div>';
+        '<button class="ig-ok" type="button">' + (elsewhere ? 'Åbn ' + esc(app.name) + ' →' : 'Forstået, jeg prøver nu') + '</button></div>';
       startMedia(app);
     }
 
     dlg.querySelector('.ig-x').onclick = function () { dlg.close(); };
-    dlg.querySelector('.ig-ok').onclick = function () { dlg.close(); if (isIOS && !installed && !inApp && !otherIOSBrowser) pointer(); };
+    dlg.querySelector('.ig-ok').onclick = function () {
+      if (elsewhere) { location.href = link; return; }
+      dlg.close();
+      if (isIOS && !installed && !inApp && !otherIOSBrowser) pointer();
+    };
     var copy = dlg.querySelector('[data-ig-copy]');
     if (copy) copy.onclick = function () {
-      navigator.clipboard.writeText(location.href).then(function () { copy.textContent = 'Kopieret ✓'; }, function () { prompt('Kopiér linket:', location.href); });
+      navigator.clipboard.writeText(link).then(function () { copy.textContent = 'Kopieret ✓'; }, function () { prompt('Kopiér linket:', link); });
     };
     dlg.showModal();
     dlg.querySelector('h2').focus(); // ellers får luk-knappen fokus og en blå ring
@@ -245,6 +259,7 @@
     var fake = document.createElement('button');
     if (opts && opts.name) fake.setAttribute('data-installer-name', opts.name);
     if (opts && opts.icon) fake.setAttribute('data-installer-icon', opts.icon);
+    if (opts && opts.url) fake.setAttribute('data-installer-url', opts.url);
     open(fake);
   } };
 })();

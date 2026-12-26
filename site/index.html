@@ -210,6 +210,18 @@
       transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
       backdrop-filter: blur(6px);
     }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .apps-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--fg); color: #0a0a0f; text-decoration: none;
+      font-size: 1.05rem; font-weight: 700; padding: 14px 24px; border-radius: 12px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 8px 30px rgba(129, 140, 248, 0.35);
+    }
+    .apps-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(129, 140, 248, 0.5); }
+    .apps-btn .grid { display: grid; grid-template-columns: repeat(2, 8px); gap: 3px; }
+    .apps-btn .grid i { width: 8px; height: 8px; border-radius: 2.5px; background: linear-gradient(135deg, #818cf8, #38bdf8); }
+
     .contact:hover {
       border-color: var(--accent);
       background: rgba(129, 140, 248, 0.1);
@@ -233,6 +245,12 @@
       font-size: 13px;
       color: var(--muted);
       z-index: 1;
+    }
+    /* Små skærme: indholdet er højere end skærmen, så bunden følger efter indholdet i stedet for at
+       stå fast nederst (ellers lægger de sig oven i hinanden), og siden må rulle. */
+    @media (max-width: 600px), (max-height: 700px) {
+      body { flex-direction: column; justify-content: flex-start; padding-top: 76px; overflow-x: hidden; overflow-y: auto; }
+      footer { position: relative; bottom: auto; margin-top: 40px; }
     }
   </style>
 </head>
@@ -260,15 +278,20 @@
       <span data-i18n="s3">Digitale projekter</span>
     </div>
 
-    <a class="contact" href="mailto:sune@madebysune.com">
-      ✉ <span data-i18n="cta">Skriv til mig</span>
-    </a>
+    <div class="actions">
+      <a class="apps-btn" href="/apps/">
+        <span class="grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span data-i18n="apps">Se mine apps</span>
+      </a>
+      <a class="contact" href="mailto:sune@madebysune.com">
+        ✉ <span data-i18n="cta">Skriv til mig</span>
+      </a>
+    </div>
   </main>
 
   <footer>
     © <span id="year">2026</span> Made by Sune · madebysune.com
     <a class="hjalti-link" href="/hjalti/" lang="fo">⚡ Hjalti søkir lærupláss sum elektrikari</a>
-    <a class="hjalti-link" href="/klippekort/">🎟 <span data-i18n="kk">Klippekortet: giv et klippekort til en, du holder af</span></a>
   </footer>
 
   <script>
@@ -281,7 +304,7 @@
         s2: "Web Design",
         s3: "Digitale projekter",
         cta: "Skriv til mig",
-        kk: "Klippekortet: giv et klippekort til en, du holder af",
+        apps: "Se mine apps",
       },
       en: {
         badge: "Coming soon",
@@ -290,7 +313,7 @@
         s2: "Web Design",
         s3: "Digital Projects",
         cta: "Get in touch",
-        kk: "Klippekortet: a Danish punch card app for someone you love",
+        apps: "See my apps",
       },
     };
 

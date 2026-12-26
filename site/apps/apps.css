@@ -1,0 +1,85 @@
+/* App Store på madebysune.com/apps. Inspireret af Apples App Store: hvid flade, store fede
+   overskrifter, afrundede ikoner og grå "HENT"-knapper. Lyst og mørkt tema følger telefonen. */
+:root {
+  --bg: #fff; --fg: #1c1c1e; --soft: #6e6e73; --line: #e3e3e8; --card: #f2f2f7;
+  --blue: #0a66d8; --pill: #eef0f5;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000; --fg: #f5f5f7; --soft: #98989d; --line: #2c2c2e; --card: #1c1c1e; --blue: #3b8cff; --pill: #2c2c2e; }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg); font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+main { max-width: 720px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px max(30px, env(safe-area-inset-bottom)); }
+
+/* Forsiden */
+.top { margin: 14px 0 18px; }
+.date { display: block; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--soft); letter-spacing: .02em; }
+.top h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+.by { font-size: 15px; color: var(--soft); }
+
+.feature { display: block; position: relative; overflow: hidden; border-radius: 20px; padding: 20px 20px 0; height: 400px;
+  background: linear-gradient(160deg, #ffdc00, #ffb800); color: #141414; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  transition: transform .2s ease; }
+.feature:active { transform: scale(.98); }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .04em; opacity: .65; }
+.feature h2 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-top: 2px; }
+.feature p { font-size: 17px; opacity: .8; max-width: 300px; }
+.feature-shot { position: absolute; left: 50%; top: 150px; transform: translateX(-50%) rotate(-4deg); width: 220px;
+  border-radius: 26px; border: 6px solid #141414; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+
+.section { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 30px 0 6px; }
+.list { list-style: none; }
+.list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.list li:last-child { border-bottom: 0; }
+.row { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.row-text { min-width: 0; display: grid; }
+.row-text b { font-weight: 600; font-size: 17px; }
+.row-text span { color: var(--soft); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.help { margin-top: 24px; padding: 16px; border-radius: 14px; background: var(--card); color: var(--soft); font-size: 15px; }
+
+/* Ikoner: afrundede firkanter som på iPhone */
+.icon { display: block; flex: none; border-radius: 22.5%; background: var(--card); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.12); object-fit: cover; }
+.icon.m { width: 64px; height: 64px; }
+.icon.l { width: 118px; height: 118px; }
+
+/* HENT-knapper */
+.get { flex: none; border: 0; border-radius: 999px; background: var(--pill); color: var(--blue); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1;
+  padding: 8px 20px; cursor: pointer; letter-spacing: .02em; }
+.get:active { opacity: .6; }
+.get.big { background: var(--blue); color: #fff; padding: 9px 24px; }
+
+/* Appens egen side */
+.nav { margin: 6px 0 14px; }
+.back { color: var(--blue); font-size: 17px; }
+.app-head { display: flex; gap: 18px; align-items: flex-start; }
+.app-title { min-width: 0; }
+.app-title h1 { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.app-title p { color: var(--soft); font-size: 15px; margin-top: 2px; }
+.actions { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+.open-link { color: var(--blue); font-size: 15px; }
+
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 22px 0 6px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+.facts div + div { border-left: 1px solid var(--line); }
+.facts small { display: block; font-size: 10px; font-weight: 600; color: var(--soft); letter-spacing: .04em; }
+.facts b { display: block; font-size: 15px; margin-top: 4px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); font-size: 15px; }
+
+/* Skærmbilleder: rul sidelæns, de "klikker" på plads */
+.shots { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 18px -20px 0; padding: 0 20px 6px; scrollbar-width: none; }
+.shots::-webkit-scrollbar { display: none; }
+.shots img { flex: none; width: min(230px, 62vw); aspect-ratio: 585 / 1266; border-radius: 18px; border: 1px solid var(--line); scroll-snap-align: start; object-fit: cover; background: var(--card); }
+
+.desc { margin-top: 20px; }
+.desc p + p { margin-top: 12px; }
+.info { display: grid; grid-template-columns: auto 1fr; }
+.info dt, .info dd { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.info dt { color: var(--soft); padding-right: 16px; }
+.info dd { text-align: right; overflow-wrap: anywhere; }
+
+.foot { margin-top: 36px; text-align: center; font-size: 14px; color: var(--soft); }
+.foot a { color: var(--blue); }
+
+@media (prefers-reduced-motion: reduce) { .feature { transition: none; } }
