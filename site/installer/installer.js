@@ -40,13 +40,16 @@
 .ig-dlg{border:0;padding:0;border-radius:22px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:#1c1c1e;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:auto}\
 .ig-dlg *{box-sizing:border-box}.ig-dlg :where(p,b,span,small){color:inherit;margin:0}.ig-dlg :focus:not(:focus-visible),.ig-dlg h2:focus{outline:none}\
 .ig-dlg::backdrop{background:rgba(0,0,0,.55)}\
-.ig-in{padding:22px 20px 20px;display:grid;gap:14px}\
-.ig-dlg h2{font-size:22px;line-height:1.2;margin:0;padding-right:34px}\
+.ig-in{padding:22px 20px 20px;display:grid;gap:12px}\
+@media (max-width:600px){.ig-dlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.ig-in{padding:14px 16px max(16px,env(safe-area-inset-bottom));height:100%;display:flex;flex-direction:column}\
+.ig-media{flex:1;min-height:0}.ig-stage{flex:1;min-height:0;display:flex;justify-content:center}.ig-dlg .ig-media video{height:100%}}\
+.ig-dlg h2{font-size:20px;line-height:1.2;margin:0;padding-right:34px}\
 .ig-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#eee;color:#333;font-size:18px;cursor:pointer}\
 .ig-note{background:#fff4d6;border-radius:12px;padding:12px 14px;font-size:15px}\
 .ig-note .ig-row{margin-top:8px}\
-.ig-media{display:grid;justify-items:center;gap:8px}\
-.ig-media video{width:min(260px,100%);border-radius:24px;background:#000;max-height:44dvh}\
+.ig-media{display:flex;flex-direction:column;align-items:center;gap:8px}.ig-dlg [hidden]{display:none!important}\
+.ig-media video{display:block;height:min(720px,calc(100dvh - 260px));max-width:100%;border-radius:20px;background:#000}\
+.ig-row2{display:flex;gap:18px;justify-content:center}\
 .ig-switch{border:0;background:none;color:#0a66d8;font:inherit;font-size:14px;cursor:pointer;padding:4px}\
 .ig-cap{min-height:4.4em;text-align:center}\
 .ig-cap small{display:block;opacity:.7;margin-top:4px;font-size:14px}\
@@ -182,7 +185,7 @@
     } else {
       dlg.innerHTML = '<div class="ig-in"><button class="ig-x" type="button" aria-label="Luk">✕</button>' +
         '<h2 tabindex="-1">Gem ' + esc(app.name) + ' på hjemmeskærmen</h2>' + noteHTML() +
-        '<div class="ig-media"><div class="ig-stage"></div><button class="ig-switch" type="button" hidden></button></div>' +
+        '<div class="ig-media"><div class="ig-stage"></div><div class="ig-row2"><button class="ig-switch" type="button" hidden></button><button class="ig-switch ig-fs" type="button" hidden>⤢ Fuld skærm</button></div></div>' +
         '<div class="ig-cap"></div><div class="ig-dots" hidden></div>' +
         '<button class="ig-ok" type="button">Forstået, jeg prøver nu</button></div>';
       startMedia(app);
@@ -200,20 +203,24 @@
 
   // Video først. Findes den ikke (eller kan den ikke afspilles), vises den tegnede guide i stedet.
   function startMedia(app) {
-    var stage = dlg.querySelector('.ig-stage'), sw = dlg.querySelector('.ig-switch'), cap = dlg.querySelector('.ig-cap'), dots = dlg.querySelector('.ig-dots');
-    function showDrawn() { stopGuide(); stopGuide = drawnGuide(stage, cap, dots, app); }
+    var stage = dlg.querySelector('.ig-stage'), sw = dlg.querySelector('.ig-switch'), fs = dlg.querySelector('.ig-fs'),
+        cap = dlg.querySelector('.ig-cap'), dots = dlg.querySelector('.ig-dots');
+    function showDrawn() { stopGuide(); fs.hidden = true; cap.hidden = false; stopGuide = drawnGuide(stage, cap, dots, app); }
     function showVideo() {
       stopGuide(); stopGuide = function () {};
       dots.hidden = true;
-      cap.innerHTML = '<p>Sådan gør du. Til sidst trykker du på <b>Tilføj</b>.</p>';
+      cap.hidden = true;   // videoen viser det hele, så teksten må vige for en større video
       stage.innerHTML = '<video muted playsinline autoplay loop controls preload="auto"></video>';
       var v = stage.firstChild;
       v.onerror = function () { sw.hidden = true; showDrawn(); };
       v.src = VIDEO;
+      fs.hidden = false;
+      // iPhone bruger sin egen funktion til fuld skærm for video; andre browsere den almindelige.
+      fs.onclick = function () { v.play(); v.webkitEnterFullscreen ? v.webkitEnterFullscreen() : v.requestFullscreen && v.requestFullscreen(); };
     }
     var onVideo = true;
-    sw.onclick = function () { onVideo = !onVideo; sw.textContent = onVideo ? 'Vis trinene som tegning' : 'Vis videoen'; onVideo ? showVideo() : showDrawn(); };
-    sw.textContent = 'Vis trinene som tegning';
+    sw.onclick = function () { onVideo = !onVideo; sw.textContent = onVideo ? 'Vis som tegning' : 'Vis videoen'; onVideo ? showVideo() : showDrawn(); };
+    sw.textContent = 'Vis som tegning';
     sw.hidden = false;
     showVideo();
   }
