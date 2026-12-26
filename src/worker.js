@@ -1,6 +1,6 @@
 // Klippekortets API (madebysune.com/api/...).
 //
-// Koden kører KUN for adresser under /api/ (se "run_worker_first" i wrangler.jsonc).
+// Koden kører KUN for adresser under /api/ og /installer/video/ (se "run_worker_first" i wrangler.jsonc).
 // Alle andre sider (HTML, billeder) udleveres direkte fra mappen site/, som før.
 //
 // Adgang: Der er ingen konti. Hvert kort har to hemmelige nøgler, én til giveren og én
@@ -20,9 +20,40 @@ const RULES = {
   used: { ok: 'any' }, // "Fortryd klip"
 };
 
+// Videoer til installer-vejledningen (site/installer/video/).
+// iPhone-Safari afspiller kun video, hvis serveren kan sende filen i bidder ("Range: bytes=0-1"
+// → svar 206). Cloudflares statiske filer sender altid hele filen, så vi skærer bidden ud her.
+async function serveVideo(request, env) {
+  const file = await env.ASSETS.fetch(new Request(request.url)); // hele filen, uden Range
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '');
+  if (!file.ok || !m || (m[1] === '' && m[2] === '')) {
+    const res = new Response(file.body, file);
+    res.headers.set('Accept-Ranges', 'bytes');
+    return res;
+  }
+  const buf = await file.arrayBuffer();
+  const size = buf.byteLength;
+  // "bytes=500-" = fra 500 til slut, "bytes=-500" = de sidste 500, "bytes=0-99" = de første 100
+  let start = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let end = m[1] === '' || m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (start > end || start >= size) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': file.headers.get('Content-Type') || 'video/mp4',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=3600',
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/installer/video/')) return serveVideo(request, env);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       return await route(request, env, url);

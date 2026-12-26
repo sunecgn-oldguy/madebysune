@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]       // alt andet udleveres direkte fra site/
+    "run_worker_first": ["/api/*", "/installer/video/*"]  // video: se serveVideo i worker.js. Alt andet udleveres direkte fra site/
   },
   // Databasen til Klippekortet. ID'et er ikke hemmeligt, det er bare en adresse.
   "d1_databases": [
