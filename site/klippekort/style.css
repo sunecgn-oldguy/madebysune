@@ -6,7 +6,7 @@
  --btn:#141414;--onbtn:#fff;--gold:#ffdc00;--yellow:#ffdc00;--stamp:#5a3fa0;
  --cond:"Helvetica Neue",Helvetica,Arial,sans-serif;
  --text:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
- --digits:"DIN Condensed","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif}
+ --digits:"DIN Condensed","DIN Alternate","Roboto Condensed",sans-serif-condensed,"Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2c2c2e,var(--bg));background-attachment:fixed;color:var(--on);font:17px/1.5 var(--text);overflow-x:clip;min-height:100vh}
 main{max-width:1040px;margin:auto;padding:22px 16px 56px;display:grid;gap:30px}

@@ -84,7 +84,7 @@
   <p style="margin-top:18px"><b>Dit eget link</b>. Gem det, det er din nøgle til kortet:</p>
   <div class="link" id="d-giver-link"></div>
   <div class="row"><a class="btn main" id="open">Åbn mit kort</a><button id="copy-giver">Kopiér</button></div>
-  <p class="key">Kortet huskes også i denne browser under "Dine kort". Tip: Åbn kortet, og vælg "Føj til hjemmeskærm" i Safari.</p>
+  <p class="key">Kortet huskes også i denne browser under "Dine kort". Tip: Åbn kortet, og læg det på hjemmeskærmen som en app. <span id="home-tip"></span></p>
  </div>
 </section>
 </div>
@@ -105,6 +105,9 @@
 const $=i=>document.getElementById(i);
 let tt;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
 const link=k=>location.origin+'/klippekort/k/#'+k;
+const DEV=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
+const HOME={ios:'Tryk på Del-knappen (firkanten med en pil op) i Safari, og vælg "Føj til hjemmeskærm".',android:'Tryk på <b>⋮</b> øverst i Chrome, og vælg "Føj til startskærm" eller "Installer app".',desktop:'Gem siden som bogmærke, eller åbn linket på din telefon og læg det på hjemmeskærmen.'}[DEV];
+$('home-tip').innerHTML=HOME;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 // "Dine kort": en lille liste i browserens egen hukommelse (localStorage), ikke på serveren.

@@ -75,7 +75,7 @@ details summary{cursor:pointer;font-weight:600}
  <h2>Indstillinger</h2>
  <label>Navn på aftalen i kalenderen<input id="cal-name" maxlength="60" autocomplete="off"></label>
  <p class="key">Vælg noget diskret, hvis andre kan se din kalender. Gælder for jer begge.</p>
- <p class="key">Tip: Vælg "Føj til hjemmeskærm" i Safari, så ligger kortet som en app. Linket er din nøgle, så del det ikke med andre.</p>
+ <p class="key"><b>Læg kortet på hjemmeskærmen:</b> <span id="home-tip"></span> Linket er din nøgle, så del det ikke med andre.</p>
  <details style="margin-top:16px"><summary>Slet kortet</summary>
   <p class="key">Kortet og alle aftaler slettes for jer begge. Det kan ikke fortrydes.</p>
   <div class="row"><button id="delete">Slet kortet for altid</button></div>
@@ -97,6 +97,16 @@ const other=()=>me==='giver'?card.taker_name:card.giver_name;
 const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
 const of=(...s)=>rows.filter(r=>s.includes(r.status));
 const link=k=>location.origin+'/klippekort/k/#'+k;
+const DEV=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
+const HOME={ios:'Tryk på Del-knappen (firkanten med en pil op) i Safari, og vælg "Føj til hjemmeskærm".',android:'Tryk på <b>⋮</b> øverst i Chrome, og vælg "Føj til startskærm" eller "Installer app".',desktop:'Gem siden som bogmærke, eller åbn linket på din telefon og læg det på hjemmeskærmen.'}[DEV];
+$('home-tip').innerHTML=HOME;
+
+// Google Kalender-link: virker på alle enheder og åbner Google Kalender med aftalen udfyldt.
+// Tiden sendes uden tidszone, så Google bruger brugerens egen tidszone (samme som .ics-filen).
+function gcal(r){
+ const f=s=>s.replace(/[-:]/g,'')+'00',end=new Date(Date.parse(r.start+'Z')+36e5).toISOString().slice(0,16);
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(card.cal_name)+'&dates='+f(r.start)+'/'+f(end);
+}
 
 // Al snak med serveren går gennem denne ene funktion.
 async function api(method,path='',body){
@@ -164,7 +174,10 @@ function draw(){
   const mine=r.who===me,b=(a,t,c='')=>`<button data-a="${a}" data-id="${esc(r.id)}" class="${c}">${t}</button>`;
   const ask=r.status==='pending'&&!mine;
   const st=r.status==='ok'?'Aftalt':mine?`Venter på svar fra ${esc(other())}`:`Forslag fra ${esc(other())}. Hvad siger du?`;
-  const ics=`<a class="btn main" href="/api/kort/${KEY}/aftaler/${esc(r.id)}/ics">Føj til kalender</a>`;
+  // iPhone åbner .ics-filer direkte. Andre får Google Kalender + filen (fx til Samsungs kalender).
+  const icsA=c=>`<a class="btn ${c}" href="/api/kort/${KEY}/aftaler/${esc(r.id)}/ics">${DEV==='ios'?'Føj til kalender':'Kalenderfil (.ics)'}</a>`;
+  const gA=c=>`<a class="btn ${c}" href="${esc(gcal(r))}" target="_blank" rel="noopener noreferrer">Google Kalender</a>`;
+  const ics=DEV==='ios'?icsA('main'):gA('main')+icsA('');
   const bs=r.status==='ok'?ics+b('used','Klip kortet')+b('move','Flyt')+b('cancel','Aflys')
    :mine?b('nudge','Giv besked','main')+b('move','Ret')+b('cancel','Træk tilbage')
    :b('ok','Ja tak','main')+b('move','Foreslå anden tid')+b('no','Ikke denne gang');
