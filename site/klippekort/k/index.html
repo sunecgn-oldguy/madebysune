@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klippekort">
+<title>Klippekortet</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟</text></svg>">
+<link rel="stylesheet" href="/klippekort/style.css">
+<style>
+.card{padding:20px 18px;border-radius:16px;box-shadow:0 10px 0 #0003}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
+.top>div:first-child{flex:1}.top>div:last-child{flex:none;text-align:right}.top h1{overflow-wrap:anywhere;font-size:clamp(28px,8vw,40px)}.top small{display:block;font-size:15px;color:var(--soft);margin-top:6px}
+.top b{font:700 64px/.85 var(--cond);display:block;text-align:right}.top span{font-size:15px;color:var(--soft);white-space:nowrap}
+#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px auto;max-width:560px}
+#slots i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 22px var(--cond);font-style:normal}
+#slots .used{background:var(--bg);border-color:transparent;box-shadow:inset 0 5px 6px #0006;color:transparent}
+#slots .held{background:var(--gold);border-color:var(--gold);color:#3a0913}
+#state{font-size:15px;color:var(--soft)}
+@media(min-width:760px){#slots{grid-template-columns:repeat(10,minmax(0,1fr));max-width:none}}
+.list{display:grid;gap:12px}.bk h3{font-size:24px;line-height:1.15}.bk p{overflow-wrap:anywhere}
+.bk small{font-size:15px;color:var(--soft)}
+.bk.ask{background:var(--gold);color:#3a0913;--ink:#3a0913;--soft:#5e2a10;--btn:#8e1029;--onbtn:#fff}
+.cols{display:grid;gap:30px}@media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mh strong{font:700 22px var(--cond)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.grid span{font-size:14px;color:var(--soft)}
+.grid button{padding:0;border-color:transparent;font-weight:500}.grid .now{border-color:var(--line)}.grid .sel{background:var(--btn);color:var(--onbtn)}
+.grid .ok{background:var(--gold);color:#3a0913}.grid .wait{border:2px dashed var(--gold)}.grid .sel.ok{outline:3px solid var(--btn)}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<section class="paper card">
+ <div class="top"><div><h1 id="title">Klippekortet</h1><small id="from"></small></div><div><b id="left">–</b><span>klip tilbage</span></div></div>
+ <div id="slots" aria-hidden="true"></div>
+ <p id="state" role="status">Henter kortet…</p>
+</section>
+
+<div id="app" hidden style="display:grid;gap:30px">
+<section><h2>Aftaler</h2><div class="list" id="open"></div></section>
+
+<div class="cols">
+<section><h2>Kalender</h2><div class="paper">
+ <div class="mh"><button id="prev" aria-label="Forrige måned">‹</button><strong id="mon"></strong><button id="next" aria-label="Næste måned">›</button></div>
+ <div class="grid" id="cal"></div><p class="key">Udfyldt gul: aftalt. Stiplet: venter på svar. Tryk på en dag for at vælge den.</p>
+</div></section>
+
+<section id="book"><h2 id="fh">Foreslå et klip</h2><form class="paper" id="f">
+ <div class="two"><label>Dag<input type="date" id="bk-date" required></label><label>Tid<input type="time" id="bk-time" value="19:00" required></label></div>
+ <label>Besked (valgfri)<input id="bk-note" maxlength="200" autocomplete="off"></label>
+ <button class="main" id="send">Send forslag</button><button type="button" id="undo" hidden>Fortryd ændring</button>
+</form></section>
+</div>
+
+<section><h2>Historik</h2><div class="list" id="hist"></div></section>
+
+<section class="paper" id="share-box" hidden>
+ <h2>Modtagerens link</h2>
+ <p>Hvis <span id="s-taker"></span> har mistet sit link, kan du sende det igen.</p>
+ <div class="link" id="s-link"></div>
+ <div class="row"><button class="main" id="s-share">Del link</button></div>
+</section>
+
+<section class="paper">
+ <h2>Indstillinger</h2>
+ <label>Navn på aftalen i kalenderen<input id="cal-name" maxlength="60" autocomplete="off"></label>
+ <p class="key">Vælg noget diskret, hvis andre kan se din kalender. Gælder for jer begge.</p>
+ <p class="key">Tip: Vælg "Føj til hjemmeskærm" i Safari, så ligger kortet som en app. Linket er din nøgle, så del det ikke med andre.</p>
+ <details style="margin-top:16px"><summary>Slet kortet</summary>
+  <p class="key">Kortet og alle aftaler slettes for jer begge. Det kan ikke fortrydes.</p>
+  <div class="row"><button id="delete">Slet kortet for altid</button></div>
+ </details>
+</section>
+</div>
+<p class="small"><a href="/klippekort/">Lav dit eget klippekort</a> · <a href="/klippekort/#privatliv">Privatliv</a></p>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const KEY=location.hash.slice(1),$=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const when=s=>new Date(s),day=s=>when(s).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}),clock=s=>p2(when(s).getHours())+'.'+p2(when(s).getMinutes());
+let card=null,me=null,rows=[],ready=false,edit=null,busy=false,view=new Date(),tt;
+view.setDate(1);$('bk-date').value=iso(new Date());
+const other=()=>me==='giver'?card.taker_name:card.giver_name;
+const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
+const of=(...s)=>rows.filter(r=>s.includes(r.status));
+const link=k=>location.origin+'/klippekort/k/#'+k;
+
+// Al snak med serveren går gennem denne ene funktion.
+async function api(method,path='',body){
+ const r=await fetch('/api/kort/'+KEY+path,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok){const e=new Error(d.error||'Noget gik galt. Prøv igen.');e.status=r.status;throw e}
+ return d;
+}
+
+// "Dine kort" på forsiden: husk kortet i denne browser.
+const mine=()=>{try{return JSON.parse(localStorage.getItem('klippekort:mine'))||[]}catch{return[]}};
+function remember(){const l=mine().filter(x=>x.key!==KEY);l.unshift({key:KEY,title:card.title,role:me,other:other()});try{localStorage.setItem('klippekort:mine',JSON.stringify(l.slice(0,20)))}catch{}}
+function forget(){try{localStorage.setItem('klippekort:mine',JSON.stringify(mine().filter(x=>x.key!==KEY)))}catch{}}
+
+function gone(msg){ready=false;$('app').hidden=true;$('left').textContent='–';$('slots').innerHTML='';$('state').textContent=msg}
+
+async function load(){
+ if(!/^[A-Za-z0-9_-]{22}$/.test(KEY))return gone('Linket er ikke helt rigtigt. Tjek, at hele linket er kommet med.');
+ try{
+  const d=await api('GET');
+  const first=!ready;card=d.card;me=d.role;rows=d.bookings;ready=true;
+  if(first){remember();$('app').hidden=false;document.title=card.title+' · Klippekortet'}
+  draw();
+ }catch(e){
+  if(e.status===404){forget();gone('Kortet findes ikke. Måske er det slettet.')}
+  else if(!ready)$('state').textContent='Kortet kan ikke hentes. Tjek forbindelsen, og prøv igen.';
+ }
+}
+
+function draw(){
+ const total=card.total,used=of('used').length,held=of('ok').length;
+ $('title').textContent=card.title;$('from').textContent=`Fra ${card.giver_name} til ${card.taker_name}`;
+ $('slots').innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<used?'used':i<used+held?'held':''}">${i+1}</i>`).join('');
+ $('left').textContent=Math.max(0,total-used);
+ $('state').textContent=`${used} brugt, ${held} aftalt og ${of('pending').length} venter på svar.`;
+ const open=of('pending','ok').sort((a,b)=>a.start<b.start?-1:1);
+ $('open').innerHTML=open.map(r=>{
+  const mine=r.who===me,b=(a,t,c='')=>`<button data-a="${a}" data-id="${esc(r.id)}" class="${c}">${t}</button>`;
+  const ask=r.status==='pending'&&!mine;
+  const st=r.status==='ok'?'Aftalt':mine?`Venter på svar fra ${esc(other())}`:`Forslag fra ${esc(other())}. Hvad siger du?`;
+  const ics=`<a class="btn main" href="/api/kort/${KEY}/aftaler/${esc(r.id)}/ics">Føj til kalender</a>`;
+  const bs=r.status==='ok'?ics+b('used','Klip kortet')+b('move','Flyt')+b('cancel','Aflys')
+   :mine?b('nudge','Giv besked','main')+b('move','Ret')+b('cancel','Træk tilbage')
+   :b('ok','Ja tak','main')+b('move','Foreslå anden tid')+b('no','Ikke denne gang');
+  return `<article class="paper bk ${ask?'ask':''}"><small>${st}</small><h3>${day(r.start)} kl. ${clock(r.start)}</h3>${r.note?`<p>${esc(r.note)}</p>`:''}<div class="row">${bs}</div></article>`}).join('')
+  ||'<p>Ingen aftaler endnu. Vælg en dag, og send et forslag.</p>';
+ const h=of('used','no','cancelled').sort((a,b)=>a.start<b.start?1:-1);
+ $('hist').innerHTML=h.map(r=>`<article class="paper bk"><small>${{used:'Klippet',no:'Ikke denne gang. Intet klip brugt.',cancelled:'Aflyst. Intet klip brugt.'}[r.status]}</small><h3>${day(r.start)}</h3><div class="row">${r.status==='used'?`<button data-a="unuse" data-id="${esc(r.id)}">Fortryd klip</button>`:`<button data-a="del" data-id="${esc(r.id)}">Fjern</button>`}</div></article>`).join('')||'<p>Her samles brugte klip.</p>';
+ if(document.activeElement!==$('cal-name'))$('cal-name').value=card.cal_name;
+ $('share-box').hidden=!card.taker_key;
+ if(card.taker_key){$('s-taker').textContent=card.taker_name;$('s-link').textContent=link(card.taker_key)}
+ cal();
+}
+function cal(){
+ $('mon').textContent=view.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+ const y=view.getFullYear(),m=view.getMonth(),pad=(view.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),t=iso(new Date());
+ let h=['ma','ti','on','to','fr','lø','sø'].map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat(pad);
+ for(let i=1;i<=n;i++){const d=iso(new Date(y,m,i)),s=rows.filter(r=>r.start.startsWith(d)).map(r=>r.status),ok=s.includes('ok'),w=s.includes('pending');
+  h+=`<button data-d="${d}" ${d<t?'disabled':''} aria-label="${i}.${ok?' aftalt':w?' venter på svar':''}" aria-pressed="${d===$('bk-date').value}" class="${d===t?'now ':''}${ok?'ok ':w?'wait ':''}${d===$('bk-date').value?'sel':''}">${i}</button>`}
+ $('cal').innerHTML=h;
+}
+
+// Gem noget på serveren, vis en besked, og hent kortet igen bagefter.
+async function save(fn,msg){
+ if(!ready)return say('Kortet er ikke hentet endnu.');
+ if(busy)return;busy=true;
+ try{await fn();if(msg)say(msg);return true}
+ catch(e){say(e.status?e.message:'Kunne ikke gemme. Tjek forbindelsen, og prøv igen.')}
+ finally{busy=false;await load()}
+}
+const setEdit=id=>{edit=id;$('fh').textContent=id?'Foreslå en ny tid':'Foreslå et klip';$('undo').hidden=!id};
+async function share(text,url){
+ if(navigator.share){try{await navigator.share({text,url})}catch{}return}
+ const t=url?text+' '+url:text;try{await navigator.clipboard.writeText(t);say('Kopieret. Sæt den ind i en besked.')}catch{say(t)}
+}
+
+async function act(a,id){
+ const r=rows.find(x=>x.id===id);if(!r)return;
+ const up=(status,m)=>save(()=>api('PATCH','/aftaler/'+id,{status,rev:r.rev}),m);
+ if(a==='ok')return up('ok','Aftalt. Nu kan I begge føje den til kalenderen.');
+ if(a==='no')return up('no','Svaret er sendt. Der er ikke brugt et klip.');
+ if(a==='cancel')return up('cancelled',r.status==='ok'?'Aflyst. Slet den også i din kalender, hvis du har tilføjet den.':'Forslaget er trukket tilbage.');
+ if(a==='used')return up('used','Klip! Kortet er opdateret.');
+ if(a==='unuse')return up('ok','Klippet er fortrudt.');
+ if(a==='del')return save(()=>api('DELETE','/aftaler/'+id));
+ if(a==='move'){setEdit(id);$('bk-date').value=r.start.slice(0,10);$('bk-time').value=r.start.slice(11,16);$('bk-note').value=r.note||'';view=new Date(r.start);view.setDate(1);cal();return $('book').scrollIntoView({block:'start'})}
+ if(a==='nudge')return share(`Der ligger et forslag til dig på klippekortet "${card.title}": ${day(r.start)} kl. ${clock(r.start)}. Svar på kortet 🎟`);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a)act(b.dataset.a,b.dataset.id);
+ else if(b.dataset.d){$('bk-date').value=b.dataset.d;cal()}
+});
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);cal()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);cal()};
+$('bk-date').onchange=cal;$('undo').onclick=()=>{setEdit(null);$('bk-note').value=''};
+$('f').onsubmit=async e=>{
+ e.preventDefault();
+ const start=$('bk-date').value+'T'+$('bk-time').value,note=$('bk-note').value.trim();
+ if(!(when(start)>new Date()))return say('Vælg et tidspunkt, der ikke er passeret.');
+ const cur=edit&&rows.find(r=>r.id===edit&&['ok','pending'].includes(r.status));
+ if(edit&&!cur){setEdit(null);return say('Aftalen er ændret i mellemtiden. Send et nyt forslag.')}
+ if(!cur&&of('used','ok','pending').length>=card.total)return say('Alle klip er brugt eller reserveret.');
+ const done=await save(()=>cur?api('PATCH','/aftaler/'+cur.id,{start,note,rev:cur.rev}):api('POST','/aftaler',{start,note}),`Forslaget er sendt. Tryk "Giv besked" for at give ${other()} et praj.`);
+ if(done){setEdit(null);$('bk-note').value='';$('open').scrollIntoView({block:'center'})}
+};
+$('cal-name').onchange=()=>save(()=>api('PATCH','',{cal_name:$('cal-name').value.trim()}),'Navnet er gemt.');
+$('s-share').onclick=()=>share(`Her er dit klippekort: ${card.title} 🎟`,link(card.taker_key));
+$('delete').onclick=async()=>{
+ if(!confirm('Slet kortet og alle aftaler for jer begge?'))return;
+ try{await api('DELETE');forget();location.href='/klippekort/'}catch(e){say(e.message)}
+};
+
+// Hent kortet nu, hvert 10. sekund mens siden er åben, og når man vender tilbage til den.
+load();
+setInterval(()=>{if(!document.hidden&&!busy&&ready)load()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body>
+</html>

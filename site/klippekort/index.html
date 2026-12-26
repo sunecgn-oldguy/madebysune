@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klippekortet – giv et klippekort til en, du holder af</title>
+<meta name="description" content="Lav et digitalt klippekort på fx 10 × morgenmad på sengen. Modtageren foreslår tidspunkter, du siger ja, og kortet klippes. Gratis, uden login.">
+<meta property="og:title" content="Klippekortet">
+<meta property="og:description" content="Giv et digitalt klippekort til en, du holder af. Gratis, uden login.">
+<meta property="og:url" content="https://madebysune.com/klippekort/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟</text></svg>">
+<link rel="stylesheet" href="/klippekort/style.css">
+<style>
+.hero{padding:26px 20px;border-radius:16px;box-shadow:0 10px 0 #0003}
+.hero h1{font-size:52px}.hero p{margin-top:10px;max-width:560px}
+.holes{display:flex;gap:10px;margin-top:18px}.holes i{width:28px;height:28px;border-radius:50%;border:2px solid var(--line)}
+.holes .used{background:var(--bg);border-color:transparent;box-shadow:inset 0 4px 5px #0006}
+.steps{display:grid;gap:12px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:baseline}
+.steps li::before{content:counter(s);font:700 26px var(--cond);color:var(--gold)}
+.cols{display:grid;gap:30px}@media(min-width:760px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mine a{display:block;padding:10px 0;border-bottom:1px dashed var(--line);text-decoration:none;font-weight:600}.mine a small{display:block;font-weight:400;color:var(--soft)}
+#privatliv p+p{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<section class="paper hero">
+ <h1>Klippekortet</h1>
+ <p>Giv en, du holder af, et klippekort på noget, du vil gøre for dem. Fx <i>10 × morgenmad på sengen</i>, <i>5 × fodmassage</i> eller <i>3 × jeg tager opvasken</i>.</p>
+ <div class="holes" aria-hidden="true"><i class="used"></i><i class="used"></i><i></i><i></i><i></i></div>
+</section>
+
+<div class="cols">
+<section>
+ <h2>Sådan virker det</h2>
+ <ol class="steps">
+  <li>Du laver kortet og får to links: ét til dig og ét til modtageren.</li>
+  <li>Modtageren foreslår en dag og et tidspunkt. Du siger ja eller foreslår en anden tid.</li>
+  <li>Når det er sket, klipper I kortet. I kan begge se, hvor mange klip der er tilbage.</li>
+ </ol>
+ <p class="key" style="color:inherit;opacity:.85">Gratis. Ingen konto, ingen app, ingen reklamer.</p>
+</section>
+
+<section>
+ <h2>Lav et klippekort</h2>
+ <form class="paper" id="f">
+  <label>Hvad giver du?<input id="title" maxlength="60" required placeholder="10 × morgenmad på sengen" autocomplete="off"></label>
+  <label>Antal klip<input id="total" type="number" inputmode="numeric" min="1" max="50" value="10" required></label>
+  <div class="two" style="grid-template-columns:1fr 1fr">
+   <label>Dit navn<input id="giver" maxlength="30" required autocomplete="given-name"></label>
+   <label>Modtagerens navn<input id="taker" maxlength="30" required autocomplete="off"></label>
+  </div>
+  <button class="main" id="make">Lav kortet</button>
+ </form>
+
+ <div class="paper" id="done" hidden>
+  <h3 style="font-size:28px">Kortet er klar 🎉</h3>
+  <p style="margin-top:12px"><b>Send dette link til <span id="d-taker"></span>:</b></p>
+  <div class="link" id="d-taker-link"></div>
+  <div class="row"><button class="main" id="share">Del link</button><button id="copy-taker">Kopiér</button></div>
+  <p style="margin-top:18px"><b>Dit eget link</b>. Gem det, det er din nøgle til kortet:</p>
+  <div class="link" id="d-giver-link"></div>
+  <div class="row"><a class="btn main" id="open">Åbn mit kort</a><button id="copy-giver">Kopiér</button></div>
+  <p class="key">Kortet huskes også i denne browser under "Dine kort". Tip: Åbn kortet, og vælg "Føj til hjemmeskærm" i Safari.</p>
+ </div>
+</section>
+</div>
+
+<section id="mine-box" hidden><h2>Dine kort</h2><div class="paper mine" id="mine"></div><p class="key" style="color:inherit;opacity:.85">Kun gemt i denne browser.</p></section>
+
+<section class="paper" id="privatliv">
+ <h2>Privatliv</h2>
+ <p>Der er ingen konti, ingen cookies og ingen sporing. Vi gemmer kun det, kortet skal bruge: titlen, de to fornavne, jeres aftaler med dato, tid og eventuel besked, og hvornår kortet sidst blev brugt.</p>
+ <p>Alt er knyttet til to lange, tilfældige links. Den, der har et link, kan se og bruge kortet, så del det kun med modtageren. Dataene ligger hos Cloudflare, som driver siden.</p>
+ <p>Du kan slette kortet når som helst nederst på kortet. Kort, der ikke er brugt i 12 måneder, slettes automatisk. Spørgsmål: <a href="mailto:sune@madebysune.com">sune@madebysune.com</a>.</p>
+</section>
+<p class="small"><a href="/">Made by Sune</a></p>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let tt;const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
+const link=k=>location.origin+'/klippekort/k/#'+k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// "Dine kort": en lille liste i browserens egen hukommelse (localStorage), ikke på serveren.
+const mine=()=>{try{return JSON.parse(localStorage.getItem('klippekort:mine'))||[]}catch{return[]}};
+function remember(c){const l=mine().filter(x=>x.key!==c.key);l.unshift(c);try{localStorage.setItem('klippekort:mine',JSON.stringify(l.slice(0,20)))}catch{}}
+function list(){
+ const l=mine();$('mine-box').hidden=!l.length;
+ $('mine').innerHTML=l.map(c=>`<a href="/klippekort/k/#${esc(c.key)}">${esc(c.title)}<small>${c.role==='giver'?'Du gav det til '+esc(c.other):'Fra '+esc(c.other)}</small></a>`).join('');
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);say('Kopieret.')}catch{say(t)}}
+
+let made=null;
+$('f').onsubmit=async e=>{
+ e.preventDefault();if(made)return;
+ const body={title:$('title').value.trim(),total:Number($('total').value),giver_name:$('giver').value.trim(),taker_name:$('taker').value.trim()};
+ $('make').disabled=true;
+ try{
+  const r=await fetch('/api/kort',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Kortet kunne ikke laves. Prøv igen om lidt.');
+  made={...body,...d};
+  remember({key:d.giver_key,title:body.title,role:'giver',other:body.taker_name});list();
+  $('d-taker').textContent=body.taker_name;$('d-taker-link').textContent=link(d.taker_key);$('d-giver-link').textContent=link(d.giver_key);
+  $('open').href='/klippekort/k/#'+d.giver_key;
+  $('f').hidden=true;$('done').hidden=false;$('done').scrollIntoView({block:'start'});
+ }catch(err){say(err.message.includes('fetch')?'Ingen forbindelse. Prøv igen.':err.message);$('make').disabled=false}
+};
+$('share').onclick=async()=>{
+ const url=link(made.taker_key),text=`Jeg har lavet et klippekort til dig: ${made.title} 🎟`;
+ if(navigator.share){try{await navigator.share({title:'Klippekortet',text,url})}catch{}}else copy(text+' '+url);
+};
+$('copy-taker').onclick=()=>copy(link(made.taker_key));
+$('copy-giver').onclick=()=>copy(link(made.giver_key));
+list();
+}
+</script>
+</body>
+</html>

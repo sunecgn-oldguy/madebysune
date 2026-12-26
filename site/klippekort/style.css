@@ -1,0 +1,28 @@
+/* Klippekortet: fælles udseende for forsiden og selve kortet.
+   Ingen eksterne skrifttyper (fx Google Fonts), så besøgendes IP-adresse ikke sendes videre. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#b81f3c,#3b0b17);--on:#fff3ee;--paper:light-dark(#ffe9df,#5a1a28);--ink:light-dark(#3a0913,#ffe9df);
+ --soft:light-dark(#7a3b45,#e5b3ae);--line:light-dark(#e6b9ad,#83404d);--btn:light-dark(#8e1029,#ffcb45);
+ --onbtn:light-dark(#fff,#3a0913);--gold:#ffcb45;
+ --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",Impact,sans-serif;
+ --text:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:17px/1.5 var(--text);overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:22px 16px 56px;display:grid;gap:30px}
+h1,h2,h3{font-family:var(--cond);font-weight:700;line-height:1.05;margin:0}
+h1{font-size:40px}h2{font-size:30px;margin-bottom:12px}
+p{margin:0}a{color:inherit}
+button,.btn{font:600 16px var(--text);min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--btn);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.main,.btn.main{background:var(--btn);color:var(--onbtn)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.paper{background:var(--paper);color:var(--ink);border-radius:12px;padding:18px}
+.key{font-size:14px;color:var(--soft);margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+[hidden]{display:none!important}
+form{display:grid;gap:14px}label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input{font:16px var(--text);width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:light-dark(#fff,#3b0b17);color:var(--ink);-webkit-appearance:none;appearance:none}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.link{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:light-dark(#fff,#3b0b17);border:1.5px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:6px}
+.small{font-size:14px;color:light-dark(#ffd9cf,#e5b3ae);text-align:center}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:480px;margin:auto;background:#200308;color:#fff;padding:14px 16px;border-radius:10px;z-index:9}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,12 +1,25 @@
 // Opskrift til Cloudflare: hvilken Worker, og hvilken mappe der skal serveres.
 {
   "name": "madebysune",
+  "main": "src/worker.js",               // server-koden (kun til /api/*)
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./site",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]       // alt andet udleveres direkte fra site/
   },
+  // Databasen til Klippekortet. ID'et er ikke hemmeligt, det er bare en adresse.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "klippekort",
+      "database_id": "e189bb76-dde7-4ff5-82e6-58eb6b500055"
+    }
+  ],
+  // Hver nat kl. 03.17 (UTC): slet klippekort, der ikke er brugt i et år.
+  "triggers": { "crons": ["17 3 * * *"] },
   "routes": [
     { "pattern": "madebysune.com", "custom_domain": true },
     { "pattern": "www.madebysune.com", "custom_domain": true }

@@ -5,6 +5,8 @@
 !/README.md
 !/wrangler.jsonc
 !/site/
+!/src/
+!/migrations/
 
 # Heller ikke inde i site/
 .DS_Store

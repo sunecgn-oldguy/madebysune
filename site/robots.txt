@@ -1,5 +1,8 @@
 # Alle søgemaskiner og AI-søgetjenester må gerne læse siden.
 User-agent: *
 Allow: /
+# Klippekortenes data og selve kortene er private.
+Disallow: /api/
+Disallow: /klippekort/k/
 
 Sitemap: https://madebysune.com/sitemap.xml
