@@ -1,0 +1,4 @@
+# Viderestillinger (Cloudflare læser denne fil): fra-adresse  til-adresse  kode
+# 302 = midlertidig, så browsere ikke husker den for evigt, hvis appen flytter.
+/stifinder   https://stifinder.madebysune.com/  302
+/stifinder/  https://stifinder.madebysune.com/  302
