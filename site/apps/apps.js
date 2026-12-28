@@ -17,9 +17,11 @@ const APPS = [
   {
     id: 'stifinder', name: 'Stifinder', subtitle: 'Find vej ad stier, også uden net',
     url: 'https://stifinder.madebysune.com', category: 'Navigation', lang: 'Dansk', offline: true, shots: 2,
-    note: 'Prototype. Dækker Linderödsåsen i Skåne og Stevns. Henter ca. 44 MB første gang, så brug Wi-Fi.',
+    note: 'Prototype. Indtil videre er der kort over Linderödsåsen i Skåne, Københavns-området og Stevns. Hent dem på Wi-Fi, før du går.',
     text: [
       'Tryk på kortet, hvor du vil gå, og få en rute ad stier og grusveje. Sæt flere punkter, og lav en rundtur om skoven eller søen.',
+      'Zoom ind på Europakortet, og hent de felter på 25 × 25 km, du skal bruge. Et felt fylder typisk 5-11 MB på landet og op til 30 MB i en storby.',
+      'Følg vejvisningen, mens du går: næste sving, hvor langt der er, og hvilken vej telefonen peger.',
       'Kortet ligger på telefonen, og ruten beregnes dér. Derfor kan du ombestemme dig midt i skoven, også uden dækning.',
       'Kortet er lavet af frivillige (OpenStreetMap), så stier kan mangle eller være ændret. Følg altid skiltningen.',
     ],
