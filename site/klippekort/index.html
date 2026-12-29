@@ -9,6 +9,11 @@
 <meta property="og:description" content="Giv et digitalt klippekort til en, du holder af. Gratis, uden login.">
 <meta property="og:url" content="https://madebysune.com/klippekort/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟</text></svg>">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klippekort">
+<meta name="theme-color" content="#1e1e1f">
+<link rel="apple-touch-icon" href="/klippekort/ikon-180.png">
 <link rel="stylesheet" href="/klippekort/style.css">
 <style>
 .intro{display:grid;gap:30px;align-items:center}
@@ -60,6 +65,7 @@
   <li>Du laver kortet og får to links: ét til dig og ét til modtageren.</li>
   <li>Modtageren foreslår en dag og et tidspunkt. Du siger ja eller foreslår en anden tid.</li>
   <li>Når det er sket, klipper I kortet. I kan begge se, hvor mange klip der er tilbage.</li>
+  <li>Næste kort giver I hinanden direkte i appen. Alle jeres kort samles i ét hæfte, så der skal ikke sendes nye links.</li>
  </ol>
  <p class="key" style="color:inherit;opacity:.85">Gratis. Ingen konto, ingen app, ingen reklamer.</p>
 </section>
@@ -84,7 +90,7 @@
   <p style="margin-top:18px"><b>Dit eget link</b>. Gem det, det er din nøgle til kortet:</p>
   <div class="link" id="d-giver-link"></div>
   <div class="row"><a class="btn main" id="open">Åbn mit kort</a><button id="copy-giver">Kopiér</button></div>
-  <p class="key">Kortet huskes også i denne browser under "Dine kort". Tip: Åbn kortet, og læg det på hjemmeskærmen som en app. <span id="home-tip"></span></p>
+  <p class="key">Kortet huskes også i denne browser under "Dine kort". Tip: Åbn kortet, og læg det på hjemmeskærmen som en app. Næste gang I vil give hinanden et kort, gør I det inde i appen, uden nye links. <span id="home-tip"></span></p>
  </div>
 </section>
 </div>
@@ -95,7 +101,7 @@
  <h2>Privatliv</h2>
  <p>Der er ingen konti, ingen cookies og ingen sporing. Vi gemmer kun det, kortet skal bruge: titlen, de to fornavne, jeres aftaler med dato, tid og eventuel besked, og hvornår kortet sidst blev brugt.</p>
  <p>Alt er knyttet til to lange, tilfældige links. Den, der har et link, kan se og bruge kortet, så del det kun med modtageren. Dataene ligger hos Cloudflare, som driver siden.</p>
- <p>Du kan slette kortet når som helst nederst på kortet. Kort, der ikke er brugt i 12 måneder, slettes automatisk. Spørgsmål: <a href="mailto:sune@madebysune.com">sune@madebysune.com</a>.</p>
+ <p>Du kan slette et kort eller hele hæftet når som helst nederst på kortet. Hæfter, der ikke er brugt i 12 måneder, slettes automatisk med alle kort. Spørgsmål: <a href="mailto:sune@madebysune.com">sune@madebysune.com</a>.</p>
 </section>
 <p class="small"><a href="/">Made by Sune</a></p>
 </main>
@@ -115,7 +121,7 @@ const mine=()=>{try{return JSON.parse(localStorage.getItem('klippekort:mine'))||
 function remember(c){const l=mine().filter(x=>x.key!==c.key);l.unshift(c);try{localStorage.setItem('klippekort:mine',JSON.stringify(l.slice(0,20)))}catch{}}
 function list(){
  const l=mine();$('mine-box').hidden=!l.length;
- $('mine').innerHTML=l.map(c=>`<a href="/klippekort/k/#${esc(c.key)}">${esc(c.title)}<small>${c.role==='giver'?'Du gav det til '+esc(c.other):'Fra '+esc(c.other)}</small></a>`).join('');
+ $('mine').innerHTML=l.map(c=>`<a href="/klippekort/k/#${esc(c.key)}">${esc(c.title)}<small>${c.role==='book'?'Jeres fælles hæfte':c.role==='giver'?'Du gav det til '+esc(c.other):'Fra '+esc(c.other)}</small></a>`).join('');
 }
 async function copy(t){try{await navigator.clipboard.writeText(t);say('Kopieret.')}catch{say(t)}}
 
@@ -129,7 +135,7 @@ $('f').onsubmit=async e=>{
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||'Kortet kunne ikke laves. Prøv igen om lidt.');
   made={...body,...d};
-  remember({key:d.giver_key,title:body.title,role:'giver',other:body.taker_name});list();
+  remember({key:d.giver_key,title:'Klippekort med '+body.taker_name,role:'book',other:body.taker_name});list();
   $('d-taker').textContent=body.taker_name;$('d-taker-link').textContent=link(d.taker_key);$('d-giver-link').textContent=link(d.giver_key);
   $('open').href='/klippekort/k/#'+d.giver_key;
   $('f').hidden=true;$('done').hidden=false;$('done').scrollIntoView({block:'start'});
