@@ -154,6 +154,15 @@ async function loadCard(env, key, allowHidden = false) {
 
 // Hvilken side af hæftet er jeg på? Giveren er på kortets giver_side, modtageren på den anden.
 async function loadBooklet(env, { card, role }) {
+  // Sikring: et kort uden hæfte (fx lavet af den gamle version under skiftet) får sit eget nu.
+  if (!card.booklet_id) {
+    await env.DB.batch([
+      env.DB.prepare('INSERT OR IGNORE INTO booklets (id, a_name, b_name, created_at, last_used) VALUES (?1, ?2, ?3, ?4, ?5)')
+        .bind(card.id, card.giver_name, card.taker_name, card.created_at, card.last_used),
+      env.DB.prepare('UPDATE cards SET booklet_id = ?1 WHERE id = ?1').bind(card.id),
+    ]);
+    card.booklet_id = card.id;
+  }
   const bk = await env.DB.prepare('SELECT * FROM booklets WHERE id = ?1').bind(card.booklet_id).first();
   if (!bk) fail(404, 'Hæftet findes ikke.');
   const other = (s) => (s === 'a' ? 'b' : 'a');
